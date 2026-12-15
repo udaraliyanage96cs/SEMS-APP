@@ -1,37 +1,19 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   Alert,
   Image,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
-import { DEFAULT_API_BASE_URL, getApiBaseUrl, setApiBaseUrl } from '../config/api';
 import { COLORS } from '../theme/colors';
 
 export default function ProfileScreen() {
   const { user, logout, refreshProfile } = useAuth();
-  const [baseUrl, setBaseUrl] = useState(getApiBaseUrl());
-  const [savingUrl, setSavingUrl] = useState(false);
-
-  const handleSaveUrl = async () => {
-    if (!baseUrl.trim()) {
-      Alert.alert('Validation', 'API URL cannot be empty.');
-      return;
-    }
-    setSavingUrl(true);
-    try {
-      await setApiBaseUrl(baseUrl.trim());
-      Alert.alert('Saved', 'API base URL updated.');
-    } finally {
-      setSavingUrl(false);
-    }
-  };
 
   const handleRefresh = async () => {
     try {
@@ -61,33 +43,6 @@ export default function ProfileScreen() {
               <Text style={styles.roleText}>{role}</Text>
             </View>
           ))}
-        </View>
-      </View>
-
-      <View style={styles.card}>
-        <Text style={styles.sectionTitle}>Backend Server</Text>
-        <Text style={styles.hint}>Default: {DEFAULT_API_BASE_URL}</Text>
-        <TextInput
-          style={styles.input}
-          value={baseUrl}
-          onChangeText={setBaseUrl}
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
-        <View style={styles.btnRow}>
-          <TouchableOpacity
-            style={[styles.btn, styles.btnOutline]}
-            onPress={() => setBaseUrl(DEFAULT_API_BASE_URL)}
-          >
-            <Text style={styles.btnOutlineText}>Reset Default</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.btn, styles.btnPrimary]}
-            onPress={handleSaveUrl}
-            disabled={savingUrl}
-          >
-            <Text style={styles.btnPrimaryText}>{savingUrl ? 'Saving...' : 'Save URL'}</Text>
-          </TouchableOpacity>
         </View>
       </View>
 

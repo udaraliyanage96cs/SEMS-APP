@@ -155,8 +155,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 14,
     marginBottom: 10,
-    borderLeftWidth: 4,
-    borderLeftColor: COLORS.accent,
   },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   docNo: { fontSize: 15, fontWeight: '700', color: COLORS.primary },
