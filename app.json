@@ -19,7 +19,11 @@
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png"
-      }
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -32,6 +36,12 @@
           "cameraPermission": "Allow SMES to access your camera to scan employee attendance barcodes."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "7eed962f-d48a-49e7-90f5-db514cff347d"
+      }
+    },
+    "owner": "udara96"
   }
 }
