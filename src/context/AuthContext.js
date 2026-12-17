@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
-import { loadApiBaseUrl } from '../config/api';
+import { loadApiEnvironment, setApiEnvironment } from '../config/api';
 import apiClient, {
   extractApiError,
   getStoredToken,
@@ -16,6 +16,7 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [hrUser, setHrUser] = useState(null);
+  const [apiEnvironment, setApiEnvState] = useState('live');
   const [loading, setLoading] = useState(true);
 
   const clearSession = useCallback(async () => {
@@ -38,7 +39,8 @@ export function AuthProvider({ children }) {
 
     (async () => {
       try {
-        await loadApiBaseUrl();
+        const env = await loadApiEnvironment();
+        setApiEnvState(env);
         const token = await getStoredToken();
         if (token) {
           const cachedUser = await SecureStore.getItemAsync(USER_KEY);
@@ -125,6 +127,20 @@ export function AuthProvider({ children }) {
     }
   };
 
+  const switchEnvironment = async (targetEnv) => {
+    if (targetEnv === apiEnvironment) return;
+    try {
+      await Promise.allSettled([
+        apiClient.post('/logout'),
+        hrApiClient.post('/logout'),
+      ]);
+    } finally {
+      const savedEnv = await setApiEnvironment(targetEnv);
+      setApiEnvState(savedEnv);
+      await clearSession();
+    }
+  };
+
   const refreshProfile = async () => {
     try {
       const res = await apiClient.get('/me');
@@ -169,11 +185,15 @@ export function AuthProvider({ children }) {
     (permission) => {
       if (!hrUser) return false;
       const roles = hrUser.roles || [];
-      if (roles.includes('Super Admin')) return true;
+      if (roles.includes('admin') || roles.includes('Super Admin')) return true;
       const perms = hrUser.permissions || [];
       return perms.includes(permission);
     },
     [hrUser]
+  );
+
+  const isAdmin = Boolean(
+    user?.roles?.includes('admin') || user?.roles?.includes('Super Admin')
   );
 
   return (
@@ -181,9 +201,12 @@ export function AuthProvider({ children }) {
       value={{
         user,
         hrUser,
+        apiEnvironment,
+        isAdmin,
         loading,
         login,
         logout,
+        switchEnvironment,
         refreshProfile,
         hasPermission,
         hasHrPermission,

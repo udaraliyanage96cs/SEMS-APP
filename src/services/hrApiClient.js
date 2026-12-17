@@ -1,7 +1,7 @@
 import axios from 'axios';
 import * as SecureStore from 'expo-secure-store';
+import { getHrApiBaseUrl } from '../config/api';
 
-export const HR_API_BASE_URL = 'https://hr.sandadiyamarine.lk/api';
 const HR_TOKEN_KEY = 'smes_hr_auth_token';
 
 export async function getStoredHrToken() {
@@ -17,7 +17,6 @@ export async function setStoredHrToken(token) {
 }
 
 const hrApiClient = axios.create({
-  baseURL: HR_API_BASE_URL,
   timeout: 30000,
   headers: {
     Accept: 'application/json',
@@ -26,6 +25,7 @@ const hrApiClient = axios.create({
 });
 
 hrApiClient.interceptors.request.use(async (config) => {
+  config.baseURL = getHrApiBaseUrl();
   const token = await getStoredHrToken();
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;

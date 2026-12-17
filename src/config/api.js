@@ -1,29 +1,61 @@
 import * as SecureStore from 'expo-secure-store';
 
-export const DEFAULT_API_BASE_URL = 'https://invoice.sandadiyamarine.lk/api';
-const BASE_URL_STORAGE_KEY = 'smes_api_base_url';
+export const ENVIRONMENTS = {
+  live: {
+    key: 'live',
+    label: 'Live (Production)',
+    smesApiUrl: 'https://invoice.sandadiyamarine.lk/api',
+    hrApiUrl: 'https://hr.sandadiyamarine.lk/api',
+  },
+  sandbox: {
+    key: 'sandbox',
+    label: 'Sandbox',
+    smesApiUrl: 'https://invoicesmes.icode.com.lk/api',
+    hrApiUrl: 'https://hrsmes.icode.com.lk/api',
+  },
+};
 
-let currentBaseUrl = DEFAULT_API_BASE_URL;
+export const DEFAULT_API_BASE_URL = ENVIRONMENTS.live.smesApiUrl;
+export const DEFAULT_HR_API_BASE_URL = ENVIRONMENTS.live.hrApiUrl;
+const ENV_STORAGE_KEY = 'smes_api_environment';
 
-export async function loadApiBaseUrl() {
+let currentEnvironment = 'live';
+
+export async function loadApiEnvironment() {
   try {
-    const saved = await SecureStore.getItemAsync(BASE_URL_STORAGE_KEY);
-    if (saved && saved.trim().length > 0) {
-      currentBaseUrl = saved.trim().replace(/\/+$/, '');
+    const saved = await SecureStore.getItemAsync(ENV_STORAGE_KEY);
+    if (saved && ENVIRONMENTS[saved]) {
+      currentEnvironment = saved;
+    } else {
+      currentEnvironment = 'live';
     }
   } catch (e) {
-    currentBaseUrl = DEFAULT_API_BASE_URL;
+    currentEnvironment = 'live';
   }
-  return currentBaseUrl;
+  return currentEnvironment;
+}
+
+export function getApiEnvironment() {
+  return currentEnvironment;
+}
+
+export async function setApiEnvironment(envKey) {
+  const next = ENVIRONMENTS[envKey] ? envKey : 'live';
+  currentEnvironment = next;
+  await SecureStore.setItemAsync(ENV_STORAGE_KEY, next);
+  return currentEnvironment;
 }
 
 export function getApiBaseUrl() {
-  return currentBaseUrl;
+  return (ENVIRONMENTS[currentEnvironment] || ENVIRONMENTS.live).smesApiUrl;
 }
 
-export async function setApiBaseUrl(url) {
-  const normalized = (url || DEFAULT_API_BASE_URL).trim().replace(/\/+$/, '');
-  currentBaseUrl = normalized;
-  await SecureStore.setItemAsync(BASE_URL_STORAGE_KEY, normalized);
-  return currentBaseUrl;
+export function getHrApiBaseUrl() {
+  return (ENVIRONMENTS[currentEnvironment] || ENVIRONMENTS.live).hrApiUrl;
+}
+
+// Kept for backwards compatibility with AuthContext startup
+export async function loadApiBaseUrl() {
+  await loadApiEnvironment();
+  return getApiBaseUrl();
 }

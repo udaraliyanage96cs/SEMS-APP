@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   Image,
   ScrollView,
@@ -16,7 +17,31 @@ import appConfig from '../../app.json';
 const APP_VERSION = appConfig?.expo?.version || '1.0.0';
 
 export default function ProfileScreen() {
-  const { user, logout } = useAuth();
+  const { user, isAdmin, apiEnvironment, switchEnvironment, logout } = useAuth();
+  const [switching, setSwitching] = useState(false);
+
+  const handleSwitchEnvironment = (targetEnv) => {
+    if (targetEnv === apiEnvironment || switching) return;
+    const label = targetEnv === 'sandbox' ? 'Sandbox' : 'Live (Production)';
+    Alert.alert(
+      `Switch to ${label}?`,
+      `Switching to ${label} will sign you out so you can log in to the ${label} server.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Switch',
+          onPress: async () => {
+            setSwitching(true);
+            try {
+              await switchEnvironment(targetEnv);
+            } finally {
+              setSwitching(false);
+            }
+          },
+        },
+      ]
+    );
+  };
 
   const handleLogout = () => {
     Alert.alert('Logout', 'Are you sure you want to logout?', [
@@ -37,8 +62,77 @@ export default function ProfileScreen() {
               <Text style={styles.roleText}>{role}</Text>
             </View>
           ))}
+          {apiEnvironment === 'sandbox' && (
+            <View style={styles.sandboxBadge}>
+              <Text style={styles.sandboxBadgeText}>SANDBOX</Text>
+            </View>
+          )}
         </View>
       </View>
+
+      {isAdmin && (
+        <View style={styles.envCard}>
+          <View style={styles.envHeader}>
+            <View style={styles.envTitleRow}>
+              <Ionicons name="git-branch-outline" size={18} color={COLORS.primary} />
+              <Text style={styles.envTitle}>App Environment</Text>
+            </View>
+            {switching && <ActivityIndicator size="small" color={COLORS.primary} />}
+          </View>
+          <Text style={styles.envSubtitle}>
+            Admin setting to switch between Live and Sandbox servers.
+          </Text>
+          <View style={styles.segmentRow}>
+            <TouchableOpacity
+              style={[
+                styles.segmentBtn,
+                apiEnvironment === 'live' && styles.segmentBtnActiveLive,
+              ]}
+              onPress={() => handleSwitchEnvironment('live')}
+              disabled={switching}
+              activeOpacity={0.8}
+            >
+              <Ionicons
+                name="shield-checkmark-outline"
+                size={16}
+                color={apiEnvironment === 'live' ? COLORS.white : COLORS.textSecondary}
+              />
+              <Text
+                style={[
+                  styles.segmentText,
+                  apiEnvironment === 'live' && styles.segmentTextActive,
+                ]}
+              >
+                Live
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.segmentBtn,
+                apiEnvironment === 'sandbox' && styles.segmentBtnActiveSandbox,
+              ]}
+              onPress={() => handleSwitchEnvironment('sandbox')}
+              disabled={switching}
+              activeOpacity={0.8}
+            >
+              <Ionicons
+                name="flask-outline"
+                size={16}
+                color={apiEnvironment === 'sandbox' ? COLORS.white : COLORS.textSecondary}
+              />
+              <Text
+                style={[
+                  styles.segmentText,
+                  apiEnvironment === 'sandbox' && styles.segmentTextActive,
+                ]}
+              >
+                Sandbox
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
 
       <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
         <Ionicons name="log-out-outline" size={20} color={COLORS.white} />
@@ -71,6 +165,58 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   roleText: { color: COLORS.primary, fontWeight: '700', fontSize: 12 },
+  sandboxBadge: {
+    backgroundColor: COLORS.warningLight,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  sandboxBadgeText: { color: COLORS.warning, fontWeight: '700', fontSize: 12 },
+  envCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: 14,
+    padding: 16,
+    marginBottom: 14,
+  },
+  envHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  envTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  envTitle: { fontSize: 15, fontWeight: '700', color: COLORS.primary },
+  envSubtitle: { fontSize: 12, color: COLORS.textSecondary, marginBottom: 12 },
+  segmentRow: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.background,
+    borderRadius: 10,
+    padding: 4,
+    gap: 6,
+  },
+  segmentBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    borderRadius: 8,
+  },
+  segmentBtnActiveLive: {
+    backgroundColor: COLORS.primary,
+  },
+  segmentBtnActiveSandbox: {
+    backgroundColor: COLORS.warning,
+  },
+  segmentText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.textSecondary,
+  },
+  segmentTextActive: {
+    color: COLORS.white,
+  },
   logoutBtn: {
     flexDirection: 'row',
     backgroundColor: COLORS.danger,

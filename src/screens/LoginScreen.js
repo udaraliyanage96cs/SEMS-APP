@@ -25,7 +25,7 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
-  const { login } = useAuth();
+  const { login, apiEnvironment } = useAuth();
   const passwordRef = useRef(null);
 
   const [email, setEmail] = useState('');
@@ -73,6 +73,12 @@ export default function LoginScreen() {
 
           <Text style={styles.companyName}>Sandadiya Marine Engineering Service</Text>
           <Text style={styles.tagline}>OPERATIONS & HR PORTAL</Text>
+          {apiEnvironment === 'sandbox' && (
+            <View style={styles.sandboxPill}>
+              <Ionicons name="flask-outline" size={13} color={COLORS.warning} />
+              <Text style={styles.sandboxPillText}>SANDBOX MODE</Text>
+            </View>
+          )}
 
           {/* Smooth wave transition */}
           <Svg
@@ -249,6 +255,22 @@ const styles = StyleSheet.create({
     color: '#93C5FD',
     letterSpacing: 1.6,
     marginTop: 5,
+  },
+  sandboxPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: COLORS.warningLight,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    marginTop: 8,
+  },
+  sandboxPillText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: COLORS.warning,
+    letterSpacing: 0.8,
   },
   wave: {
     position: 'absolute',
