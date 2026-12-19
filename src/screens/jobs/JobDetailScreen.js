@@ -187,8 +187,8 @@ export default function JobDetailScreen({ route, navigation }) {
               <Text style={styles.itemDesc}>{stripHtml(item.description)}</Text>
             )}
             <View style={styles.amountRow}>
-              <Text style={styles.amountText}>LKR: {formatMoney(item.amountLKR, 'LKR')}</Text>
-              <Text style={styles.amountText}>USD: {formatMoney(item.amountUSD, 'USD')}</Text>
+              <Text style={styles.amountText}>{formatMoney(item.amountLKR, 'LKR')}</Text>
+              <Text style={styles.amountText}>{formatMoney(item.amountUSD, 'USD')}</Text>
             </View>
           </View>
         ))}

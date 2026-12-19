@@ -54,6 +54,7 @@ export default function SelectModal({
           )}
 
           <FlatList
+            style={styles.list}
             data={filtered}
             keyExtractor={(item, idx) => `${item.value ?? idx}`}
             renderItem={({ item }) => {
@@ -94,8 +95,11 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.white,
     borderTopLeftRadius: 18,
     borderTopRightRadius: 18,
-    maxHeight: '75%',
+    height: '75%',
     paddingBottom: 16,
+  },
+  list: {
+    flex: 1,
   },
   header: {
     flexDirection: 'row',

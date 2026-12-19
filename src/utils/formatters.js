@@ -1,10 +1,10 @@
 export function formatMoney(value, currency = 'LKR') {
-  const num = Number(value || 0);
-  const formatted = num.toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-  return currency === 'USD' ? `USD ${formatted}` : `Rs ${formatted}`;
+  const parsed = Number(value);
+  const num = Number.isFinite(parsed) ? parsed : 0;
+  const [intPart, decPart] = num.toFixed(2).split('.');
+  const withCommas = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const formatted = `${withCommas}.${decPart}`;
+  return currency === 'USD' ? `USD ${formatted}` : `LKR ${formatted}`;
 }
 
 export function formatDate(dateStr) {
