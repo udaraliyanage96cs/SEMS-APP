@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import apiClient, { extractApiError } from '../../services/apiClient';
 import StatusBadge from '../../components/StatusBadge';
@@ -34,6 +35,7 @@ const EMPTY_FILTERS = {
 };
 
 export default function WorkDonesListScreen({ navigation }) {
+  const insets = useSafeAreaInsets();
   const { hasPermission } = useAuth();
   const [list, setList] = useState([]);
   const [clients, setClients] = useState([]);
@@ -246,7 +248,7 @@ export default function WorkDonesListScreen({ navigation }) {
               </TouchableOpacity>
             </ScrollView>
 
-            <View style={styles.modalFooter}>
+            <View style={[styles.modalFooter, { paddingBottom: 16 + insets.bottom }]}>
               <TouchableOpacity style={styles.resetBtn} onPress={resetFilters}>
                 <Text style={styles.resetBtnText}>Reset</Text>
               </TouchableOpacity>

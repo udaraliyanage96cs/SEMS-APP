@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   FlatList,
   Modal,
-  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
@@ -10,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS } from '../theme/colors';
 
 export default function SelectModal({
@@ -21,6 +21,7 @@ export default function SelectModal({
   onClose,
   searchable = true,
 }) {
+  const insets = useSafeAreaInsets();
   const [search, setSearch] = useState('');
 
   const filtered = useMemo(() => {
@@ -32,7 +33,7 @@ export default function SelectModal({
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
-        <SafeAreaView style={styles.sheet}>
+        <View style={[styles.sheet, { paddingBottom: 16 + insets.bottom }]}>
           <View style={styles.header}>
             <Text style={styles.title}>{title}</Text>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
@@ -79,7 +80,7 @@ export default function SelectModal({
               <Text style={styles.emptyText}>No options available.</Text>
             }
           />
-        </SafeAreaView>
+        </View>
       </View>
     </Modal>
   );

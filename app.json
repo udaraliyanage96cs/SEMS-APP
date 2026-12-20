@@ -36,7 +36,14 @@
           "cameraPermission": "Allow SMES to access your camera to scan employee attendance barcodes."
         }
       ],
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false,
+          "style": "dark"
+        }
+      ]
     ],
     "extra": {
       "eas": {
