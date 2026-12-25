@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import * as SecureStore from 'expo-secure-store';
+import * as storage from '../utils/storage';
 import { loadApiEnvironment, setApiEnvironment } from '../config/api';
 import apiClient, {
   extractApiError,
@@ -22,8 +22,8 @@ export function AuthProvider({ children }) {
   const clearSession = useCallback(async () => {
     await setStoredToken(null);
     await setStoredHrToken(null);
-    await SecureStore.deleteItemAsync(USER_KEY);
-    await SecureStore.deleteItemAsync(HR_USER_KEY);
+    await storage.deleteItemAsync(USER_KEY);
+    await storage.deleteItemAsync(HR_USER_KEY);
     setUser(null);
     setHrUser(null);
   }, []);
@@ -32,8 +32,8 @@ export function AuthProvider({ children }) {
     setUnauthorizedHandler(() => {
       setUser(null);
       setHrUser(null);
-      SecureStore.deleteItemAsync(USER_KEY).catch(() => {});
-      SecureStore.deleteItemAsync(HR_USER_KEY).catch(() => {});
+      storage.deleteItemAsync(USER_KEY).catch(() => {});
+      storage.deleteItemAsync(HR_USER_KEY).catch(() => {});
       setStoredHrToken(null).catch(() => {});
     });
 
@@ -43,7 +43,7 @@ export function AuthProvider({ children }) {
         setApiEnvState(env);
         const token = await getStoredToken();
         if (token) {
-          const cachedUser = await SecureStore.getItemAsync(USER_KEY);
+          const cachedUser = await storage.getItemAsync(USER_KEY);
           if (cachedUser) {
             setUser(JSON.parse(cachedUser));
           }
@@ -51,13 +51,13 @@ export function AuthProvider({ children }) {
           const freshUser = res.data?.data?.user || null;
           setUser(freshUser);
           if (freshUser) {
-            await SecureStore.setItemAsync(USER_KEY, JSON.stringify(freshUser));
+            await storage.setItemAsync(USER_KEY, JSON.stringify(freshUser));
           }
         }
 
         const hrToken = await getStoredHrToken();
         if (hrToken) {
-          const cachedHrUser = await SecureStore.getItemAsync(HR_USER_KEY);
+          const cachedHrUser = await storage.getItemAsync(HR_USER_KEY);
           if (cachedHrUser) {
             setHrUser(JSON.parse(cachedHrUser));
           }
@@ -66,11 +66,11 @@ export function AuthProvider({ children }) {
             const freshHrUser = hrRes.data?.data?.user || null;
             setHrUser(freshHrUser);
             if (freshHrUser) {
-              await SecureStore.setItemAsync(HR_USER_KEY, JSON.stringify(freshHrUser));
+              await storage.setItemAsync(HR_USER_KEY, JSON.stringify(freshHrUser));
             }
           } catch (e) {
             await setStoredHrToken(null);
-            await SecureStore.deleteItemAsync(HR_USER_KEY);
+            await storage.deleteItemAsync(HR_USER_KEY);
             setHrUser(null);
           }
         }
@@ -93,7 +93,7 @@ export function AuthProvider({ children }) {
     });
     const { token, user: loggedUser } = res.data.data;
     await setStoredToken(token);
-    await SecureStore.setItemAsync(USER_KEY, JSON.stringify(loggedUser));
+    await storage.setItemAsync(USER_KEY, JSON.stringify(loggedUser));
     setUser(loggedUser);
 
     // 2. Seamless HR login with the same credentials
@@ -105,11 +105,11 @@ export function AuthProvider({ children }) {
       });
       const { token: hrToken, user: loggedHrUser } = hrRes.data.data;
       await setStoredHrToken(hrToken);
-      await SecureStore.setItemAsync(HR_USER_KEY, JSON.stringify(loggedHrUser));
+      await storage.setItemAsync(HR_USER_KEY, JSON.stringify(loggedHrUser));
       setHrUser(loggedHrUser);
     } catch (e) {
       await setStoredHrToken(null);
-      await SecureStore.deleteItemAsync(HR_USER_KEY);
+      await storage.deleteItemAsync(HR_USER_KEY);
       setHrUser(null);
     }
 
@@ -147,7 +147,7 @@ export function AuthProvider({ children }) {
       const freshUser = res.data?.data?.user || null;
       setUser(freshUser);
       if (freshUser) {
-        await SecureStore.setItemAsync(USER_KEY, JSON.stringify(freshUser));
+        await storage.setItemAsync(USER_KEY, JSON.stringify(freshUser));
       }
 
       const hrToken = await getStoredHrToken();
@@ -157,7 +157,7 @@ export function AuthProvider({ children }) {
           const freshHrUser = hrRes.data?.data?.user || null;
           setHrUser(freshHrUser);
           if (freshHrUser) {
-            await SecureStore.setItemAsync(HR_USER_KEY, JSON.stringify(freshHrUser));
+            await storage.setItemAsync(HR_USER_KEY, JSON.stringify(freshHrUser));
           }
         } catch (e) {
           // ignore HR refresh errors

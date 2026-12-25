@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   ScrollView,
   StyleSheet,
@@ -9,15 +8,14 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Ionicons } from '@expo/vector-icons';
 import hrApiClient from '../../services/hrApiClient';
 import { extractApiError } from '../../services/apiClient';
+import BarcodeScannerBox from '../../components/BarcodeScannerBox';
 import StatusBadge from '../../components/StatusBadge';
 import { COLORS } from '../../theme/colors';
 
 export default function MarkAttendanceScreen({ navigation }) {
-  const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
   const [codeInput, setCodeInput] = useState('');
   const [employee, setEmployee] = useState(null);
@@ -77,40 +75,15 @@ export default function MarkAttendanceScreen({ navigation }) {
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>Scan Employee Barcode</Text>
 
-        {!permission ? (
-          <ActivityIndicator color={COLORS.primary} />
-        ) : !permission.granted ? (
-          <View style={styles.permBox}>
-            <Text style={styles.permText}>Camera permission is required to scan barcodes.</Text>
-            <TouchableOpacity style={styles.permBtn} onPress={requestPermission}>
-              <Text style={styles.permBtnText}>Grant Camera Permission</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <View style={styles.cameraWrap}>
-            <CameraView
-              style={styles.camera}
-              facing="back"
-              onBarcodeScanned={scanned ? undefined : handleBarcodeScanned}
-              barcodeScannerSettings={{
-                barcodeTypes: ['code128', 'code39', 'ean13', 'ean8', 'qr'],
-              }}
-            />
-            {scanned && (
-              <TouchableOpacity
-                style={styles.rescanBtn}
-                onPress={() => {
-                  setScanned(false);
-                  setEmployee(null);
-                  setCodeInput('');
-                }}
-              >
-                <Ionicons name="refresh" size={18} color={COLORS.white} />
-                <Text style={styles.rescanText}>Scan Again</Text>
-              </TouchableOpacity>
-            )}
-          </View>
-        )}
+        <BarcodeScannerBox
+          scanned={scanned}
+          onBarcodeScanned={handleBarcodeScanned}
+          onRescan={() => {
+            setScanned(false);
+            setEmployee(null);
+            setCodeInput('');
+          }}
+        />
 
         <Text style={styles.label}>Or Enter Employee ID / Code Manually</Text>
         <View style={styles.manualRow}>

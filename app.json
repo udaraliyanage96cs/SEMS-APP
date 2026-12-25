@@ -12,7 +12,8 @@
       "backgroundColor": "#FFFFFF"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sandadiyamarine.smes"
     },
     "android": {
       "package": "com.sandadiyamarine.smes",
@@ -26,7 +27,12 @@
       ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png",
+      "name": "SMES",
+      "shortName": "SMES",
+      "themeColor": "#1F286F",
+      "backgroundColor": "#F4F6FA"
     },
     "plugins": [
       "expo-secure-store",

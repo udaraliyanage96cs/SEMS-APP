@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   Linking,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -54,16 +55,30 @@ export default function WorkDoneDetailScreen({ route, navigation }) {
       const file = picked.assets[0];
 
       const formData = new FormData();
-      formData.append('signedpdf', {
-        uri: file.uri,
-        name: file.name || 'signed.pdf',
-        type: file.mimeType || 'application/pdf',
-      });
+      if (Platform.OS === 'web') {
+        if (file.file) {
+          formData.append('signedpdf', file.file, file.name || 'signed.pdf');
+        } else {
+          const response = await fetch(file.uri);
+          const blob = await response.blob();
+          formData.append('signedpdf', blob, file.name || 'signed.pdf');
+        }
+      } else {
+        formData.append('signedpdf', {
+          uri: file.uri,
+          name: file.name || 'signed.pdf',
+          type: file.mimeType || 'application/pdf',
+        });
+      }
 
       setUploading(true);
-      await apiClient.post(`/work-dones/${wd.id}/upload-pdf`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      await apiClient.post(
+        `/work-dones/${wd.id}/upload-pdf`,
+        formData,
+        Platform.OS === 'web'
+          ? { headers: { 'Content-Type': undefined } }
+          : { headers: { 'Content-Type': 'multipart/form-data' } }
+      );
       Alert.alert('Success', 'Signed PDF uploaded successfully.');
       await fetchDetail();
     } catch (err) {

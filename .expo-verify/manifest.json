@@ -1,0 +1,19 @@
+{
+  "name": "SMES - Sandadiya Marine Engineering Service",
+  "short_name": "SMES",
+  "description": "Operations & HR Portal for Sandadiya Marine Engineering Service",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1F286F",
+  "theme_color": "#1F286F",
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

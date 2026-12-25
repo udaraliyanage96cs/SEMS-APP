@@ -1,5 +1,5 @@
 import axios from 'axios';
-import * as SecureStore from 'expo-secure-store';
+import * as storage from '../utils/storage';
 import { getApiBaseUrl } from '../config/api';
 
 const TOKEN_KEY = 'smes_auth_token';
@@ -11,14 +11,14 @@ export function setUnauthorizedHandler(fn) {
 }
 
 export async function getStoredToken() {
-  return SecureStore.getItemAsync(TOKEN_KEY);
+  return storage.getItemAsync(TOKEN_KEY);
 }
 
 export async function setStoredToken(token) {
   if (token) {
-    await SecureStore.setItemAsync(TOKEN_KEY, token);
+    await storage.setItemAsync(TOKEN_KEY, token);
   } else {
-    await SecureStore.deleteItemAsync(TOKEN_KEY);
+    await storage.deleteItemAsync(TOKEN_KEY);
   }
 }
 

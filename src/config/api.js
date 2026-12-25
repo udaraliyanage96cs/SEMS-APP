@@ -1,4 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
+import * as storage from '../utils/storage';
 
 export const ENVIRONMENTS = {
   live: {
@@ -23,7 +23,7 @@ let currentEnvironment = 'live';
 
 export async function loadApiEnvironment() {
   try {
-    const saved = await SecureStore.getItemAsync(ENV_STORAGE_KEY);
+    const saved = await storage.getItemAsync(ENV_STORAGE_KEY);
     if (saved && ENVIRONMENTS[saved]) {
       currentEnvironment = saved;
     } else {
@@ -42,7 +42,7 @@ export function getApiEnvironment() {
 export async function setApiEnvironment(envKey) {
   const next = ENVIRONMENTS[envKey] ? envKey : 'live';
   currentEnvironment = next;
-  await SecureStore.setItemAsync(ENV_STORAGE_KEY, next);
+  await storage.setItemAsync(ENV_STORAGE_KEY, next);
   return currentEnvironment;
 }
 

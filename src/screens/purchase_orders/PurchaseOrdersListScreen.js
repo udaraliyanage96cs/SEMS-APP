@@ -14,13 +14,13 @@ import {
   View,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../context/AuthContext';
 import apiClient, { extractApiError } from '../../services/apiClient';
 import StatusBadge from '../../components/StatusBadge';
 import SelectModal from '../../components/SelectModal';
+import CrossPlatformDatePicker from '../../components/CrossPlatformDatePicker';
 import { COLORS } from '../../theme/colors';
 import { formatDate, formatMoney, getPoPaymentMeta, getPoStatusMeta } from '../../utils/formatters';
 
@@ -371,26 +371,15 @@ export default function PurchaseOrdersListScreen({ navigation }) {
               </View>
 
               {datePickerTarget && (
-                <View style={styles.pickerWrap}>
-                  <DateTimePicker
-                    value={
-                      draftFilters[datePickerTarget]
-                        ? new Date(`${draftFilters[datePickerTarget]}T00:00:00`)
-                        : new Date()
-                    }
-                    mode="date"
-                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                    onChange={handleDateChange}
-                  />
-                  {Platform.OS === 'ios' && (
-                    <TouchableOpacity
-                      style={styles.pickerDoneBtn}
-                      onPress={() => setDatePickerTarget(null)}
-                    >
-                      <Text style={styles.pickerDoneText}>Done</Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
+                <CrossPlatformDatePicker
+                  value={
+                    draftFilters[datePickerTarget]
+                      ? new Date(`${draftFilters[datePickerTarget]}T00:00:00`)
+                      : new Date()
+                  }
+                  onChange={handleDateChange}
+                  onDone={() => setDatePickerTarget(null)}
+                />
               )}
             </ScrollView>
 

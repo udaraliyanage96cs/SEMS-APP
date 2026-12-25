@@ -1,18 +1,18 @@
 import axios from 'axios';
-import * as SecureStore from 'expo-secure-store';
+import * as storage from '../utils/storage';
 import { getHrApiBaseUrl } from '../config/api';
 
 const HR_TOKEN_KEY = 'smes_hr_auth_token';
 
 export async function getStoredHrToken() {
-  return SecureStore.getItemAsync(HR_TOKEN_KEY);
+  return storage.getItemAsync(HR_TOKEN_KEY);
 }
 
 export async function setStoredHrToken(token) {
   if (token) {
-    await SecureStore.setItemAsync(HR_TOKEN_KEY, token);
+    await storage.setItemAsync(HR_TOKEN_KEY, token);
   } else {
-    await SecureStore.deleteItemAsync(HR_TOKEN_KEY);
+    await storage.deleteItemAsync(HR_TOKEN_KEY);
   }
 }
 
